@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>J.A.R.V.I.S.</title>
+<style>
+:root{color-scheme:dark;--cyan:#48dfff;--blue:#0b8fc8;--bg:#050b16;--panel:#0b1728;--muted:#91a8bc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#102c48 0,#071321 42%,#03070e 100%);color:#e8f7ff;font:16px system-ui, sans-serif;min-height:100vh}
+header{padding:22px 18px 8px;text-align:center;letter-spacing:.28em;color:var(--cyan);font-size:12px}
+h1{font-size:clamp(27px,8vw,42px);font-weight:300;letter-spacing:.22em;text-align:center;margin:8px 0 2px;text-shadow:0 0 18px #22c9ff88}
+.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.22em}
+main{max-width:700px;margin:auto;padding:18px}
+.reactor-wrap{display:grid;place-items:center;margin:22px auto 18px}
+.reactor{width:min(64vw,245px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;border:1px solid #39cfff88;box-shadow:0 0 22px #11bfff33,inset 0 0 25px #11bfff22}
+.reactor:before,.reactor:after{content:"";position:absolute;border-radius:50%;inset:12px;border:2px solid transparent;border-top-color:#4de4ff;border-bottom-color:#167db4;animation:spin 8s linear infinite}
+.reactor:after{inset:26px;border-width:1px;border-left-color:#4de4ff;border-right-color:#4de4ff;animation-direction:reverse;animation-duration:5s}
+.core{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#eaffff 0,#4de4ff 18%,#0786c2 48%,#08253c 72%);box-shadow:0 0 25px #35dfff,0 0 65px #168dcf88}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{text-align:center;color:var(--cyan);font-size:12px;letter-spacing:.18em;min-height:20px}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+button{background:#0b2941;color:#dffaff;border:1px solid #35cfff88;border-radius:999px;padding:13px 19px;font-size:14px;letter-spacing:.06em}
+button.primary{background:linear-gradient(135deg,#087eae,#06456e);box-shadow:0 0 18px #12bfff44}
+button:disabled{opacity:.45}
+.panel{background:#081525dd;border:1px solid #1e5470;border-radius:16px;padding:15px;margin:14px 0;box-shadow:0 8px 30px #0005}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid #25516b;background:#030b14;color:#e8f7ff;font:14px system-ui}
+textarea{min-height:70px;resize:vertical}
+#log{height:210px;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:#cfefff}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+footer{text-align:center;padding:18px;color:#66869d;font-size:10px;letter-spacing:.12em}
+</style>
+</head>
+<body>
+<header>STARK INDUSTRIES • PERSONAL INTELLIGENCE</header>
+<h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<main>
+<div class="reactor-wrap"><div class="reactor"><div class="core"></div></div></div>
+<div class="status" id="status">SYSTEM STANDBY</div>
+<div class="controls">
+<button class="primary" id="mic">🎙 SPEAK TO JARVIS</button>
+<button id="stop">STOP VOICE</button>
+</div>
+<div class="panel"><label>CONVERSATION</label><div id="log">JARVIS: Good evening. Systems are standing by. Enter your Groq API key in settings to enable my intelligence.</div></div>
+<div class="panel">
+<strong>COMMAND CONSOLE</strong>
+<label for="prompt">Message</label><textarea id="prompt" placeholder="How may I assist you?"></textarea>
+<div class="controls"><button class="primary" id="send">SEND TO JARVIS</button></div>
+</div>
+<div class="panel">
+<strong>SYSTEM CONFIGURATION</strong>
+<label for="key">Groq API key (stored only in this browser)</label><input id="key" type="password" autocomplete="off" placeholder="gsk_…">
+<label for="model">Groq model</label><input id="model" value="llama-3.3-70b-versatile">
+<label for="voice">Spoken voice</label><select id="voice"><option value="en-GB">British English</option><option value="en-US">American English</option></select>
+<div class="controls"><button id="save">SAVE SETTINGS</button><button id="test">TEST VOICE</button></div>
+<p class="small">Privacy: your Groq key is saved in this browser's local storage. Anyone with access to this browser profile may be able to use it. Do not share this page with your key saved. For stronger security, use a private backend proxy before public deployment.</p>
+</div>
+<p class="small">Voice input uses your browser's speech-recognition support and may require an internet connection. The browser may show a microphone permission prompt. This page does not listen continuously for a wake word; tap the microphone to speak.</p>
+</main>
+<footer>J.A.R.V.I.S. • LOCAL WEB PROTOTYPE • ONLINE SERVICES REQUIRED FOR AI</footer>
+<script>
+const $=id=>document.getElementById(id);
+let history=[{role:"system",content:"You are J.A.R.V.I.S., Tony Stark's polished personal AI assistant in spirit: exceptionally capable, calm, concise, impeccably polite, subtly witty, and professional. Speak in refined British English. Address the user respectfully. Never claim to control devices, access private data, or perform actions unless the browser actually did so. Be transparent about limitations."}];
+function status(s){$("status").textContent=s.toUpperCase()}
+function add(who,msg){$("log").textContent+=`\n\n${who}: ${msg}`;$("log").scrollTop=$("log").scrollHeight}
+function speak(text){if(!("speechSynthesis"in window)){add("SYSTEM","Speech synthesis is unavailable in this browser.");return}
+speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=$("voice").value;u.rate=.91;u.pitch=.88;
+const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith("en-gb")&&/male|daniel|george|oliver|arthur/i.test(x.name))||voices.find(x=>x.lang.toLowerCase().startsWith("en-gb"));if(v)u.voice=v;speechSynthesis.speak(u)}
+function save(){localStorage.setItem("jarvis_groq_key",$("key").value.trim());localStorage.setItem("jarvis_model",$("model").value.trim());localStorage.setItem("jarvis_voice",$("voice").value);status("Settings saved");}
+$("key").value=localStorage.getItem("jarvis_groq_key")||"";$("model").value=localStorage.getItem("jarvis_model")||"llama-3.3-70b-versatile";$("voice").value=localStorage.getItem("jarvis_voice")||"en-GB";
+$("save").onclick=save;
+async function ask(text){if(!text.trim())return;const key=$("key").value.trim();if(!key){add("YOU",text);add("JARVIS","Certainly. Please add your Groq API key in System Configuration to activate my AI functions.");speak("Certainly. Please add your Groq API key in System Configuration to activate my A I functions.");return}
+add("YOU",text);history.push({role:"user",content:text});status("Processing request");
+try{const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:$("model").value.trim()||"llama-3.3-70b-versatile",messages:history,temperature:.7,max_tokens:700})});
+const data=await r.json();if(!r.ok)throw new Error(data.error?.message||"Groq request failed ("+r.status+")");const reply=data.choices?.[0]?.message?.content||"I received an empty response.";history.push({role:"assistant",content:reply});add("JARVIS",reply);status("Awaiting instruction");speak(reply)
+}catch(e){history.pop();add("SYSTEM","Connection error: "+e.message);status("Connection error")}}
+$("send").onclick=()=>{const t=$("prompt").value;$("prompt").value="";ask(t)};
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}});
+$("test").onclick=()=>{save();speak("Good evening. JARVIS systems are online. How may I be of assistance?")};
+let recognition=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang="en-GB";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>status("Listening");recognition.onresult=e=>ask(e.results[0][0].transcript);recognition.onerror=e=>{status("Microphone: "+e.error);add("SYSTEM","Speech recognition issue: "+e.error)};recognition.onend=()=>{if($("status").textContent==="LISTENING")status("Awaiting instruction")}}
+else $("mic").disabled=true;
+$("mic").onclick=()=>{if(!recognition){add("SYSTEM","Speech recognition is not supported in this browser. Please use the text console.");return}try{recognition.start()}catch(e){status("Microphone unavailable")}};
+$("stop").onclick=()=>{if(recognition)recognition.stop();speechSynthesis.cancel();status("Voice stopped")};
+if(!SR)add("SYSTEM","This browser does not expose speech recognition. Text chat remains available.");
+</script>
+</body></html>
